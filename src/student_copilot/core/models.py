@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, time
 
 from sqlmodel import Field, Relationship, SQLModel, create_engine
 
@@ -14,8 +14,8 @@ class Semester(SQLModel, table=True):
     name: str = Field(index=True)
 
     courses: list["Course"] = Relationship(back_populates="semester")
-    start_date: datetime | None = None
-    end_date: datetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
 
 
 class Course(SQLModel, table=True):
@@ -32,7 +32,8 @@ class Course(SQLModel, table=True):
 class Lecture(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     name: str
-    date: datetime | None = None
+    lecture_date: date | None = None
+    lecture_time: time | None = None
 
     course_id: uuid.UUID = Field(foreign_key="course.id")
     course: Course = Relationship(back_populates="lectures")
@@ -44,9 +45,12 @@ class Lecture(SQLModel, table=True):
 class Assignment(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     name: str
-    deadline: datetime | None = None
-    hours_needed: float | None = None
-    status: str | None = None
+    deadline_date: date | None = None
+    deadline_time: time | None = None
+    estimated_hours: float | None = None
+    weight: float | None = None
+    type: str | None = None
+    status: str = "not_started"
     confirmed: bool = False
 
     course_id: uuid.UUID = Field(foreign_key="course.id")
@@ -56,9 +60,13 @@ class Assignment(SQLModel, table=True):
 class Exam(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     name: str
-    date: datetime | None = None
+    exam_date: date | None = None
+    exam_time: time | None = None
     weight: float | None = None
+    open_book: bool | None = None
     type: str | None = None
+    sufficient_required: bool | None = None
+    confirmed: bool = False
 
     course_id: uuid.UUID = Field(foreign_key="course.id")
     course: Course = Relationship(back_populates="exams")
